@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="dashboard">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div class="title-block">
+        <h1>Dashboard</h1>
+        <p class="subtitle" id="dashSubtitle">Business overview</p>
+      </div>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="greeting-row">
+      <div>
+        <h2 id="greetingText">Good morning, Admin 👋</h2>
+        <p class="hint" id="greetingSub">Here's what's happening today.</p>
+      </div>
+      <div class="greeting-actions">
+        <a href="/return-vehicle.html" class="btn btn-secondary">↩️ Return Vehicle</a>
+        <a href="/new-rental.html" class="btn btn-gold">+ New Rental</a>
+      </div>
+    </div>
+
+    <div class="alert-banner" id="overdueBanner" hidden>
+      <span class="icon">⚠️</span>
+      <span class="text" id="overdueBannerText"></span>
+      <a class="btn btn-secondary" href="/active-rentals.html">View</a>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon blue">🛵</div>
+        <div>
+          <div class="stat-label-top">Total Vehicles</div>
+          <div class="stat-value" id="statTotalVehicles">–</div>
+          <div class="stat-label-sub">All Vehicles</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div>
+          <div class="stat-label-top">Available</div>
+          <div class="stat-value" id="statAvailable">–</div>
+          <div class="stat-label-sub">Ready to Rent</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🏍️</div>
+        <div>
+          <div class="stat-label-top">Active Rentals</div>
+          <div class="stat-value" id="statActiveRentals">–</div>
+          <div class="stat-label-sub">Currently Rented</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">↩️</div>
+        <div>
+          <div class="stat-label-top">Today Returns</div>
+          <div class="stat-value" id="statTodayReturns">–</div>
+          <div class="stat-label-sub">Due for Return</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">₹</div>
+        <div>
+          <div class="stat-label-top">Today Collection</div>
+          <div class="stat-value" id="statTodayCollection">–</div>
+          <div class="stat-label-sub">Total Received</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-columns">
+      <div>
+        <div class="panel">
+          <div class="panel-header">COLLECTION · LAST 14 DAYS <a class="view-all" href="/reports.html">Reports →</a></div>
+          <div class="panel-body">
+            <div class="collection-stats-row" id="collectionStatsRow">
+              <p class="hint" style="margin:0;">Loading…</p>
+            </div>
+            <div class="chart-bars" id="collectionChart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="panel-header">VEHICLE STATUS <a class="view-all" href="/vehicles.html">View All</a></div>
+          <div class="panel-body" id="vehicleStatusBody">
+            <p class="hint" style="margin:0;">Loading…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-columns even">
+      <div>
+        <div class="panel">
+          <div class="panel-header">TODAY'S RETURNS <a class="view-all" href="/active-rentals.html">View All</a></div>
+          <div class="panel-body" id="todaysReturnsBody">
+            <p class="hint" style="margin:0;">Loading…</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="panel-header">RECENT RENTALS <a class="view-all" href="/rental-history.html">View All</a></div>
+          <div class="panel-body" id="recentRentalsBody">
+            <div class="table-scroll">
+              <table class="admin-table" id="recentRentalsTable">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRentalsBodyRows">
+                  <tr><td colspan="6">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">QUICK ACTIONS</div>
+    <div class="quick-actions">
+      <a class="quick-action-card" href="/new-rental.html">
+        <div class="quick-action-icon">📋</div>
+        <div>
+          <div class="quick-action-title">New Rental</div>
+          <div class="quick-action-sub">Create new rental booking</div>
+        </div>
+      </a>
+      <a class="quick-action-card" href="/return-vehicle.html">
+        <div class="quick-action-icon">↩️</div>
+        <div>
+          <div class="quick-action-title">Return Vehicle</div>
+          <div class="quick-action-sub">Return vehicle &amp; settle charges</div>
+        </div>
+      </a>
+      <a class="quick-action-card" href="/vehicles.html">
+        <div class="quick-action-icon">🛵</div>
+        <div>
+          <div class="quick-action-title">Vehicles</div>
+          <div class="quick-action-sub">Manage all vehicles</div>
+        </div>
+      </a>
+      <a class="quick-action-card" href="/customers.html">
+        <div class="quick-action-icon">👥</div>
+        <div>
+          <div class="quick-action-title">Customers</div>
+          <div class="quick-action-sub">Manage customer database</div>
+        </div>
+      </a>
+      <a class="quick-action-card" href="/reports.html">
+        <div class="quick-action-icon">📊</div>
+        <div>
+          <div class="quick-action-title">Reports</div>
+          <div class="quick-action-sub">View income &amp; other reports</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

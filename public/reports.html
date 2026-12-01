@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="reports">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Reports</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="toolbar" style="margin-bottom:16px;">
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn selected" data-period="daily">Daily</button>
+        <button type="button" class="toggle-btn" data-period="monthly">Monthly</button>
+      </div>
+    </div>
+
+    <div class="stat-mini-cards">
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div>
+          <div class="stat-label-top">Total Rentals</div>
+          <div class="stat-value" id="statTotalRentals">–</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">₹</div>
+        <div>
+          <div class="stat-label-top">Total Revenue</div>
+          <div class="stat-value" id="statTotalRevenue">–</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-columns">
+      <div class="panel">
+        <div class="panel-header" id="incomePanelTitle">INCOME — DAILY</div>
+        <div class="panel-body" id="incomeSeries">
+          <p class="hint" style="margin:0;">Loading…</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">MOST-RENTED VEHICLES</div>
+        <div class="panel-body" id="topVehicles">
+          <p class="hint" style="margin:0;">Loading…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">GST — INPUT / OUTPUT SET-OFF</div>
+      <div class="panel-body">
+        <div class="stat-mini-cards">
+          <div class="stat-card">
+            <div class="stat-icon teal">↑</div>
+            <div>
+              <div class="stat-label-top">Output GST (on rentals)</div>
+              <div class="stat-value" id="statOutputGst">–</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">↓</div>
+            <div>
+              <div class="stat-label-top">Input GST (on expenses)</div>
+              <div class="stat-value" id="statInputGst">–</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">✓</div>
+            <div>
+              <div class="stat-label-top">Paid Towards Liability</div>
+              <div class="stat-value" id="statGstPaid">–</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon teal">₹</div>
+            <div>
+              <div class="stat-label-top">Final Payable</div>
+              <div class="stat-value" id="statGstBalance">–</div>
+            </div>
+          </div>
+        </div>
+        <p class="hint">Input GST comes from expenses marked as GST bills. Record GST deposited with the government as an expense in the <strong>GST Payment</strong> category.</p>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Output GST</th>
+                <th>Input GST</th>
+                <th>Credit B/F</th>
+                <th>Net Liability</th>
+                <th>Credit C/F</th>
+                <th>Paid</th>
+                <th>Balance Payable</th>
+              </tr>
+            </thead>
+            <tbody id="gstBody">
+              <tr><td colspan="8">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/reports.js"></script>
+</body>
+</html>

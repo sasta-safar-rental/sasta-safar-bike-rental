@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicles — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="vehicles">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <div class="title-block">
+        <h1>Vehicles</h1>
+        <p class="subtitle" id="dashSubtitle">Fleet management</p>
+      </div>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="page-section-header">
+      <div>
+        <h2>Vehicles</h2>
+        <p class="hint" id="vehiclesSubtitle">Loading…</p>
+      </div>
+      <div class="page-section-actions">
+        <button type="button" class="btn btn-gold" id="openModalBtn">+ Add Vehicle</button>
+      </div>
+    </div>
+
+    <div id="pageMsg"></div>
+
+    <div class="flat-card" style="margin-bottom:20px;">
+      <div class="vehicle-toolbar">
+        <div class="status-tabs" id="statusTabs"></div>
+        <input type="text" id="searchBox" placeholder="Search vehicle no. or model">
+      </div>
+    </div>
+
+    <div class="vehicle-grid" id="vehicleGrid">
+      <p class="hint">Loading…</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="vehicleModalOverlay" hidden>
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <span class="modal-icon">🏍️</span>
+      <h3 id="vehicleModalTitle">Add Vehicle</h3>
+      <button type="button" class="modal-close" id="vehicleModalCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid cols-3">
+        <div class="field">
+          <label for="vRegNo">Registration No. *</label>
+          <input type="text" id="vRegNo" placeholder="DL 3S AB 1234">
+        </div>
+        <div class="field">
+          <label for="vMake">Make *</label>
+          <input type="text" id="vMake" placeholder="Honda">
+        </div>
+        <div class="field">
+          <label for="vModel">Model *</label>
+          <input type="text" id="vModel" placeholder="Activa 6G">
+        </div>
+        <div class="field">
+          <label for="vType">Type</label>
+          <select id="vType">
+            <option value="Bike">Bike</option>
+            <option value="Scooter">Scooty</option>
+            <option value="Car">Car (Four-wheeler)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vFuel">Fuel</label>
+          <select id="vFuel">
+            <option value="Petrol">Petrol</option>
+            <option value="Electric">Electric</option>
+            <option value="CNG">CNG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vColour">Colour</label>
+          <select id="vColour">
+            <option value="White">White</option>
+            <option value="Black">Black</option>
+            <option value="Red">Red</option>
+            <option value="Blue">Blue</option>
+            <option value="Grey">Grey</option>
+            <option value="Silver">Silver</option>
+            <option value="Green">Green</option>
+            <option value="Yellow">Yellow</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vYear">Year</label>
+          <input type="number" id="vYear" min="1990" max="2100" step="1">
+        </div>
+        <div class="field">
+          <label for="vOdometer">Odometer (km)</label>
+          <input type="number" id="vOdometer" min="0" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="vStatus">Status</label>
+          <select id="vStatus">
+            <option value="Available">Available</option>
+            <option value="Rented">On Rent</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Not Available">Not Available</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-section-label">Rates</div>
+      <div class="grid cols-3">
+        <div class="field">
+          <label for="vRatePerDay">Rate / Day (₹)</label>
+          <input type="number" id="vRatePerDay" min="0" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="vRatePerHour">Rate / Hour (₹)</label>
+          <input type="number" id="vRatePerHour" min="0" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="vSecurityDeposit">Security Deposit (₹)</label>
+          <input type="number" id="vSecurityDeposit" min="0" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="modal-section-label">Documents</div>
+      <div class="grid cols-3">
+        <div class="field">
+          <label for="vInsuranceValidTill">Insurance Valid Till</label>
+          <input type="date" id="vInsuranceValidTill">
+        </div>
+        <div class="field">
+          <label for="vPucValidTill">PUCC Valid Till</label>
+          <input type="date" id="vPucValidTill">
+        </div>
+        <div class="field">
+          <label for="vChassisNo">Chassis No.</label>
+          <input type="text" id="vChassisNo">
+        </div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="vEngineNo">Engine No.</label>
+          <input type="text" id="vEngineNo">
+        </div>
+        <div class="field">
+          <label for="vNotes">Notes</label>
+          <input type="text" id="vNotes">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="vehicleModalCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-navy" id="saveVehicleBtn">✓ Save Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/vehicles.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Return Vehicle — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="return-vehicle">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <div class="title-block">
+        <h1>Return Vehicle</h1>
+        <p class="subtitle" id="dashSubtitle">Check-in, late fee &amp; deposit settlement</p>
+      </div>
+      <div id="headerRight"></div>
+    </div>
+
+    <div id="pageMsg"></div>
+
+    <div id="overdueSectionWrap"></div>
+    <div id="dueTodaySectionWrap"></div>
+    <div id="upcomingSectionWrap"></div>
+
+    <div class="panel" id="returnedTodayPanel" hidden>
+      <div class="panel-header">RETURNED TODAY</div>
+      <div class="panel-body">
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Agmt. No.</th><th>Vehicle</th><th>Customer</th><th>Time</th><th>Amount</th><th></th></tr>
+            </thead>
+            <tbody id="returnedTodayBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" id="emptyQueueMsg" hidden>No returns due right now.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="returnModalOverlay" hidden>
+  <div class="modal-box modal-box-xwide">
+    <div class="modal-header">
+      <span class="modal-icon">↩️</span>
+      <h3 id="returnModalTitle">Return Vehicle</h3>
+      <button type="button" class="modal-close" id="returnModalCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalMsg"></div>
+
+      <div class="return-columns">
+        <div class="return-left">
+          <div class="return-vehicle-card">
+            <div class="return-vehicle-info">
+              <h3 id="returnVehicleName">-</h3>
+              <div class="plate-badge"><span class="plate-flag">IND</span><span class="plate-no" id="returnVehiclePlate">-</span></div>
+              <div class="return-customer-line" id="returnCustomerLine">-</div>
+            </div>
+          </div>
+
+          <div class="return-stats-row">
+            <div>
+              <div class="return-stat-label">RENTED ON</div>
+              <div class="return-stat-value" id="statRentedOn">-</div>
+            </div>
+            <div>
+              <div class="return-stat-label">EXPECTED RETURN</div>
+              <div class="return-stat-value" id="statExpectedReturn">-</div>
+            </div>
+          </div>
+          <div class="return-stats-row">
+            <div>
+              <div class="return-stat-label">ODOMETER OUT</div>
+              <div class="return-stat-value" id="statOdometerOut">-</div>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top:16px;">
+            <div class="field">
+              <label for="returnDate">Return Date *</label>
+              <input type="date" id="returnDate">
+            </div>
+            <div class="field">
+              <label for="returnTime">Return Time *</label>
+              <input type="time" id="returnTime">
+            </div>
+            <div class="field">
+              <label for="odometerReading">Odometer In (km) *</label>
+              <input type="number" id="odometerReading" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="fuelLevelIn">Fuel Level In</label>
+              <select id="fuelLevelIn">
+                <option value="Full">Full</option>
+                <option value="3/4">3/4</option>
+                <option value="Half">Half</option>
+                <option value="1/4">1/4</option>
+                <option value="Empty">Empty</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="condition">Condition</label>
+              <select id="condition">
+                <option value="Excellent">Excellent</option>
+                <option value="Good" selected>Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Poor">Poor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="settlementMode">Settlement Mode</label>
+              <select id="settlementMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lateCharges">Late Return Charges (₹)</label>
+              <input type="number" id="lateCharges" min="0" step="1" value="0">
+              <div class="words-hint" id="lateHint"></div>
+            </div>
+            <div class="field">
+              <label for="damageCharges">Damage Charges (₹)</label>
+              <input type="number" id="damageCharges" min="0" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="fuelCharges">Fuel Charges (₹)</label>
+              <input type="number" id="fuelCharges" min="0" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="otherCharges">Other Charges (₹)</label>
+              <input type="number" id="otherCharges" min="0" step="1" value="0">
+            </div>
+            <div class="field full">
+              <label for="remarks">Damage / Remarks</label>
+              <input type="text" id="remarks" placeholder="e.g. Scratch on left panel">
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="adjustDuesFromDeposit" checked>
+            <label for="adjustDuesFromDeposit" style="margin:0;">Adjust dues from security deposit</label>
+          </div>
+        </div>
+
+        <div class="return-right">
+          <div class="flat-card">
+            <h3 class="flat-card-title">Settlement</h3>
+            <div id="settlementBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="returnCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-success" id="submitReturnBtn">✓ Complete Return &amp; Generate Invoice</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/return-vehicle.js"></script>
+</body>
+</html>

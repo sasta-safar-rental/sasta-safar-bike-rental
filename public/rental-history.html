@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental History — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="rental-history">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Rental History</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-body">
+        <div class="toolbar">
+          <h2 style="margin:0;">All Rentals</h2>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="text" id="searchBox" placeholder="Search name, mobile, or bike no...">
+            <a class="btn btn-gold" href="/new-rental.html">+ New Rental</a>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Agmt. No.</th>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Bike Reg No.</th>
+                <th>Rental Start</th>
+                <th>Expected Return</th>
+                <th>Actual Return</th>
+                <th>Total (Rs.)</th>
+                <th>Status</th>
+                <th>PDF</th>
+                <th>Documents</th>
+              </tr>
+            </thead>
+            <tbody id="rentalsBody">
+              <tr><td colspan="11">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="docsModalOverlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-icon">📎</span>
+      <h3 id="docsModalTitle">Documents</h3>
+      <button type="button" class="modal-close" id="docsModalCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="doc-upload-row">
+        <input type="file" id="docsModalFileInput" accept="image/*" multiple>
+        <button type="button" class="btn btn-gold" id="docsModalUploadBtn">Upload</button>
+        <span class="doc-upload-status" id="docsModalUploadStatus"></span>
+      </div>
+      <div id="docsModalContainer">Loading…</div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="docsModalCloseBtn2">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/documents-widget.js"></script>
+<script src="/js/rental-history.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Rentals — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="active-rentals">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Active Rentals</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">CURRENTLY RENTED OUT</div>
+      <div class="panel-body">
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Agmt. No.</th>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Bike Reg No.</th>
+                <th>Rental Start</th>
+                <th>Expected Return</th>
+                <th>Total (Rs.)</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rentalsBody">
+              <tr><td colspan="9">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/active-rentals.js"></script>
+</body>
+</html>

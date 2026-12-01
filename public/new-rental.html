@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Rental — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="new-rental">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div class="title-block">
+        <h1>New Rental</h1>
+        <p class="subtitle">Create a new rental agreement</p>
+      </div>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">📋 NEW RENTAL</div>
+      <div class="panel-body">
+        <div id="rentalMsg"></div>
+
+        <form id="rentalForm">
+          <div class="section-title"><span class="badge-num">1</span> CUSTOMER DETAILS</div>
+          <div class="grid">
+            <div class="field full">
+              <label for="spName">Customer Name *</label>
+              <input type="text" id="spName" required>
+            </div>
+            <div class="field">
+              <label for="spGuardianName">Father / Guardian Name</label>
+              <input type="text" id="spGuardianName">
+            </div>
+            <div class="field full">
+              <label for="spMobile">Mobile Number *</label>
+              <div class="inline-row">
+                <input type="tel" id="spMobile" maxlength="10" placeholder="10-digit mobile number">
+                <button type="button" class="btn btn-navy" id="sendOtpBtn">Send OTP</button>
+              </div>
+              <div id="otpMsg"></div>
+              <div class="inline-row" id="otpEntryRow" style="display:none; margin-top:8px;">
+                <input type="text" id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP" inputmode="numeric">
+                <button type="button" class="btn btn-gold" id="verifyOtpBtn">Verify OTP</button>
+                <button type="button" class="btn btn-secondary" id="resendOtpBtn">Resend</button>
+              </div>
+              <div class="words-hint" id="verifiedBadgeWrap" style="display:none;">
+                <span class="verify-badge">✓ Mobile Verified</span> — <a href="#" id="changeNumberLink">Change number</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="locked-section" id="lockedRest">
+            <div class="grid" style="margin-top:14px;">
+              <div class="field full">
+                <label for="spAddress">Permanent Address *</label>
+                <textarea id="spAddress"></textarea>
+              </div>
+              <div class="field">
+                <label for="spIdNo">Aadhaar / ID No. *</label>
+                <input type="text" id="spIdNo">
+              </div>
+              <div class="field">
+                <label for="spDlNo">Driving Licence No. *</label>
+                <input type="text" id="spDlNo">
+              </div>
+              <div class="field">
+                <label for="spLicenceValidTill">Licence Valid Till</label>
+                <input type="date" id="spLicenceValidTill">
+              </div>
+              <div class="field">
+                <label>Customer Photo *</label>
+                <div class="inline-row">
+                  <label class="btn btn-navy" for="spPhotoFile">⬆️ Upload Photo</label>
+                </div>
+                <input type="file" id="spPhotoFile" accept="image/*" hidden>
+                <div class="words-hint" id="spPhotoStatus"></div>
+                <img id="spPhotoPreview" class="photo-preview" alt="Customer photo preview" hidden>
+              </div>
+            </div>
+
+            <div class="checkbox-row" style="margin-top:14px;">
+              <input type="checkbox" id="partyGstToggle">
+              <label for="partyGstToggle" style="margin:0;">Fill Party GST details</label>
+            </div>
+            <div class="grid" id="partyGstFields" hidden>
+              <div class="field">
+                <label for="gstPartyName">Party Name *</label>
+                <input type="text" id="gstPartyName" placeholder="Registered business name">
+              </div>
+              <div class="field">
+                <label for="gstPartyGstin">GST Number *</label>
+                <input type="text" id="gstPartyGstin" maxlength="15" placeholder="e.g. 07ABCDE1234F1Z5" style="text-transform:uppercase;">
+              </div>
+              <div class="field full">
+                <label for="gstPartyAddress">Party Address *</label>
+                <textarea id="gstPartyAddress"></textarea>
+              </div>
+            </div>
+
+            <div class="section-title"><span class="badge-num">2</span> VEHICLE DETAILS</div>
+            <div class="grid">
+              <div class="field full">
+                <label for="vehicleSelect">Select Vehicle *</label>
+                <div class="inline-row">
+                  <select id="vehicleSelect">
+                    <option value="">Choose an available vehicle…</option>
+                  </select>
+                  <button type="button" class="btn btn-navy" id="addVehicleToggleBtn">+ Add Vehicle</button>
+                </div>
+              </div>
+              <div class="field full" id="addVehicleRow" style="display:none;">
+                <div class="grid cols-3">
+                  <div class="field">
+                    <label for="newVehRegNo">Registration No.</label>
+                    <input type="text" id="newVehRegNo">
+                  </div>
+                  <div class="field">
+                    <label for="newVehMake">Make</label>
+                    <input type="text" id="newVehMake" placeholder="Honda">
+                  </div>
+                  <div class="field">
+                    <label for="newVehModel">Model</label>
+                    <input type="text" id="newVehModel" placeholder="Activa 6G">
+                  </div>
+                  <div class="field">
+                    <label for="newVehType">Type</label>
+                    <select id="newVehType">
+                      <option value="Bike">Bike</option>
+                      <option value="Scooter">Scooty</option>
+                      <option value="Car">Car (Four-wheeler)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="newVehColour">Colour</label>
+                    <input type="text" id="newVehColour">
+                  </div>
+                </div>
+                <div class="actions-row">
+                  <button type="button" class="btn btn-gold" id="saveNewVehicleBtn">Add to Fleet</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Registration No.</label>
+                <input type="text" id="bkRegNo" readonly>
+              </div>
+              <div class="field">
+                <label>Make / Model</label>
+                <input type="text" id="bkMakeModel" readonly>
+              </div>
+              <div class="field">
+                <label>Colour</label>
+                <input type="text" id="bkColour" readonly>
+              </div>
+              <div class="field">
+                <label for="bkOdometer">Odometer Reading (KM)</label>
+                <input type="number" id="bkOdometer" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="bkCondition">Vehicle Condition</label>
+                <select id="bkCondition">
+                  <option value="Excellent">Excellent</option>
+                  <option value="Good" selected>Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Poor">Poor</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-title"><span class="badge-num">3</span> RENTAL DETAILS</div>
+            <div class="grid cols-3">
+              <div class="field">
+                <label for="startDate">Rental Start Date *</label>
+                <input type="date" id="startDate">
+              </div>
+              <div class="field">
+                <label for="startTime">Rental Start Time *</label>
+                <input type="time" id="startTime">
+              </div>
+              <div class="field">
+                <label>Rental Duration</label>
+                <input type="text" id="durationDisplay" readonly>
+              </div>
+              <div class="field">
+                <label for="returnDate">Expected Return Date *</label>
+                <input type="date" id="returnDate">
+              </div>
+              <div class="field">
+                <label for="returnTime">Expected Return Time *</label>
+                <input type="time" id="returnTime">
+              </div>
+              <div class="field"></div>
+            </div>
+
+            <div class="grid" style="margin-top:8px;">
+              <div class="field">
+                <label for="rentalChargesPerDay">Rental Charges / Day (Rs.) *</label>
+                <input type="number" id="rentalChargesPerDay" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="securityDeposit">Security Deposit (Rs.) *</label>
+                <input type="number" id="securityDeposit" min="0" step="1">
+              </div>
+            </div>
+            <p class="words-hint" style="margin:6px 0 0;">Late return charges, if any, are added by the admin when the rental is closed.</p>
+
+            <div class="summary-box" style="margin-top:10px;">
+              <div class="summary-row"><span>Total Rental Charges</span><strong id="summaryTotalRental">Rs. 0</strong></div>
+              <div class="summary-row"><span>Security Deposit</span><strong id="summaryDeposit">Rs. 0</strong></div>
+              <div class="summary-row total"><span>Total Amount</span><span id="summaryTotalAmount">Rs. 0</span></div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>Payment Mode *</label>
+              <div class="toggle-group" id="paymentModeGroup">
+                <button type="button" class="toggle-btn selected" data-mode="Cash">💵 Cash</button>
+                <button type="button" class="toggle-btn" data-mode="UPI">📱 UPI</button>
+                <button type="button" class="toggle-btn" data-mode="Bank Transfer">🏦 Bank Transfer</button>
+                <button type="button" class="toggle-btn" data-mode="Other">⋯ Other</button>
+              </div>
+            </div>
+
+            <div class="section-title">WITNESSES <span style="font-weight:400; color:var(--muted); font-size:0.75rem;">(optional)</span></div>
+            <div class="grid">
+              <div class="field">
+                <label for="witness1Name">Witness 1 Name</label>
+                <input type="text" id="witness1Name">
+              </div>
+              <div class="field">
+                <label for="witness1Mobile">Witness 1 Mobile</label>
+                <input type="tel" id="witness1Mobile">
+              </div>
+              <div class="field">
+                <label for="witness2Name">Witness 2 Name</label>
+                <input type="text" id="witness2Name">
+              </div>
+              <div class="field">
+                <label for="witness2Mobile">Witness 2 Mobile</label>
+                <input type="tel" id="witness2Mobile">
+              </div>
+            </div>
+
+            <div class="section-title">SIGNATURES <span style="font-weight:400; color:var(--muted); font-size:0.75rem;">(optional)</span></div>
+            <div class="grid">
+              <div class="field">
+                <label for="fpSignatoryName">Authorized Representative</label>
+                <input type="text" id="fpSignatoryName" value="Nimanshu Sagar">
+              </div>
+            </div>
+            <div class="sig-grid" style="margin-top:12px;">
+              <div class="sig-block">
+                <label>Customer Signature</label>
+                <canvas id="sigSecond" class="sig-pad"></canvas>
+                <button type="button" class="btn btn-secondary" id="clearSigSecond">Clear</button>
+              </div>
+              <div class="sig-block">
+                <label>Authorized Representative Signature</label>
+                <canvas id="sigFirst" class="sig-pad"></canvas>
+                <button type="button" class="btn btn-secondary" id="clearSigFirst">Clear</button>
+              </div>
+            </div>
+
+            <div class="actions-row" style="margin-top:20px;">
+              <button type="button" class="btn btn-navy" id="resetBtn">🔄 RESET</button>
+              <button type="button" class="btn btn-gold" id="saveRentalBtn">💾 SAVE RENTAL</button>
+              <button type="button" class="btn btn-navy" id="generateAgreementBtn">📄 GENERATE AGREEMENT &amp; PRINT/PDF</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="success-panel" id="successPanel" style="display:none;">
+          <h2>Rental Saved</h2>
+          <p>Agreement No. <strong id="successSerial"></strong> has been recorded.</p>
+          <div class="actions-row">
+            <a class="btn btn-primary" id="downloadPdfLink" target="_blank" rel="noopener">Download / View Agreement</a>
+            <a class="btn btn-navy" id="downloadProformaLink" target="_blank" rel="noopener">Download Tax Invoice</a>
+            <button class="btn btn-secondary" id="newContractBtn" type="button">Start Another Rental</button>
+          </div>
+
+          <div class="wa-status" id="waStatus">
+            <span class="wa-status-icon">💬</span>
+            <span id="waStatusText">Sending agreement &amp; tax invoice on WhatsApp…</span>
+            <button type="button" class="btn btn-secondary wa-resend-btn" id="waResendBtn" hidden>Resend on WhatsApp</button>
+          </div>
+
+          <div class="modal-section-label" style="margin-top:28px;">Additional Documents</div>
+          <p style="font-size:0.82rem; color:var(--muted); margin:0 0 12px;">Upload extra scans for this customer — Aadhaar, DL, vehicle photos, etc. (image files only).</p>
+          <div class="doc-upload-row">
+            <input type="file" id="docFileInput" accept="image/*" multiple>
+            <button type="button" class="btn btn-gold" id="docUploadBtn">Upload</button>
+            <span class="doc-upload-status" id="docUploadStatus"></span>
+          </div>
+          <div id="docsContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/signature-pad.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/documents-widget.js"></script>
+<script src="/js/new-rental.js"></script>
+</body>
+</html>

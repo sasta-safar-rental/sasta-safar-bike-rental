@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="settings">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Settings</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div id="pageMsg"></div>
+
+    <div class="panel">
+      <div class="panel-header">BUSINESS PROFILE</div>
+      <div class="panel-body">
+        <div class="grid">
+          <div class="field full">
+            <label for="bizName">Business / Brand Name</label>
+            <input type="text" id="bizName">
+          </div>
+          <div class="field">
+            <label for="bizParent">Parent Company</label>
+            <input type="text" id="bizParent">
+          </div>
+          <div class="field">
+            <label for="bizTagline">Tagline</label>
+            <input type="text" id="bizTagline">
+          </div>
+          <div class="field full">
+            <label for="bizAddress">Address</label>
+            <textarea id="bizAddress"></textarea>
+          </div>
+          <div class="field">
+            <label for="bizPhone">Phone</label>
+            <input type="text" id="bizPhone">
+          </div>
+          <div class="field">
+            <label for="bizEmail">Email</label>
+            <input type="email" id="bizEmail">
+          </div>
+          <div class="field">
+            <label for="bizGstin">GSTIN</label>
+            <input type="text" id="bizGstin">
+          </div>
+          <div class="field">
+            <label for="bizSignatory">Authorised Signatory</label>
+            <input type="text" id="bizSignatory" placeholder="e.g. Nimanshu Sagar">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-gold" id="saveBizBtn">Save Business Info</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">BANK DETAILS <span style="font-weight:400; font-size:0.72rem; margin-left:8px;">(shown on tax invoices)</span></div>
+      <div class="panel-body">
+        <div class="grid">
+          <div class="field">
+            <label for="bankName">Bank Name</label>
+            <input type="text" id="bankName" placeholder="e.g. HDFC Bank">
+          </div>
+          <div class="field">
+            <label for="bankAccountNo">Account Number</label>
+            <input type="text" id="bankAccountNo">
+          </div>
+          <div class="field">
+            <label for="bankIfsc">IFSC Code</label>
+            <input type="text" id="bankIfsc">
+          </div>
+          <div class="field">
+            <label for="bankUpi">UPI ID</label>
+            <input type="text" id="bankUpi" placeholder="e.g. business@okhdfcbank">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-gold" id="saveBankBtn">Save Bank Details</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">ADMIN PASSWORD</div>
+      <div class="panel-body">
+        <p class="hint">Signed in as <strong id="currentUsername">–</strong></p>
+        <div class="grid">
+          <div class="field">
+            <label for="currentPassword">Current Password *</label>
+            <input type="password" id="currentPassword">
+          </div>
+          <div class="field">
+            <label for="newPassword">New Password *</label>
+            <input type="password" id="newPassword">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-navy" id="changePasswordBtn">Change Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/settings.js"></script>
+</body>
+</html>

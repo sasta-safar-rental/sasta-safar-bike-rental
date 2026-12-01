@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customers — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="customers">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Customers</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">CUSTOMER DATABASE <span class="hint" style="color:#cbd5e1; margin-left:8px;">(derived from rental records)</span></div>
+      <div class="panel-body">
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Total Rentals</th>
+                <th>Last Rental</th>
+              </tr>
+            </thead>
+            <tbody id="customersBody">
+              <tr><td colspan="5">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/customers.js"></script>
+</body>
+</html>

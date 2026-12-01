@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="payments">
+
+<div class="dash-shell">
+  <div id="sidebarMount"></div>
+  <div class="dash-main">
+    <div class="dash-header">
+      <h1>Payments</h1>
+      <div id="headerRight"></div>
+    </div>
+
+    <div class="stat-mini-cards">
+      <div class="stat-card">
+        <div class="stat-icon teal">₹</div>
+        <div>
+          <div class="stat-label-top">Total Collected</div>
+          <div class="stat-value" id="statTotalCollected">–</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">📅</div>
+        <div>
+          <div class="stat-label-top">This Month</div>
+          <div class="stat-value" id="statThisMonth">–</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🔒</div>
+        <div>
+          <div class="stat-label-top">Deposits Held</div>
+          <div class="stat-value" id="statDepositsHeld">–</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-body">
+        <div class="toolbar">
+          <h2 style="margin:0;">All Payments</h2>
+          <input type="text" id="searchBox" placeholder="Search name, mobile, or bike no...">
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Agmt. No.</th>
+                <th>Mode</th>
+                <th>Amount</th>
+                <th title="Output GST charged on the rental / late fee">GST (Output)</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody">
+              <tr><td colspan="8">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/topbar.js"></script>
+<script src="/js/payments.js"></script>
+</body>
+</html>

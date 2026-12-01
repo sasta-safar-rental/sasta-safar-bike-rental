@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Sasta Safar Bike Rental</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="login-screen">
+
+  <div class="login-left">
+    <div class="login-left-inner">
+      <div class="brand">
+        <span class="brand-icon">🏍️</span>
+        <span class="brand-text">
+          <span class="brand-name">SASTA SAFAR</span>
+          <span class="brand-sub">BIKE RENTAL</span>
+        </span>
+      </div>
+
+      <h1 class="left-headline">
+        Run your bike rental business<br>
+        <span class="accent">smarter, faster &amp; paperless.</span>
+      </h1>
+
+      <ul class="feature-list">
+        <li>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
+          Mobile OTP verification for every customer
+        </li>
+        <li>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          </span>
+          One-click rental agreement &amp; GST invoice
+        </li>
+        <li>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          </span>
+          Late fee &amp; deposit settlement
+        </li>
+        <li>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          </span>
+          Live dashboard, GST &amp; profit reports
+        </li>
+      </ul>
+
+      <svg class="bike-art" viewBox="0 0 220 110" fill="none">
+        <circle cx="52" cy="82" r="22" stroke="#4a5876" stroke-width="5"/>
+        <circle cx="52" cy="82" r="5" fill="#4a5876"/>
+        <circle cx="166" cy="82" r="22" stroke="#4a5876" stroke-width="5"/>
+        <circle cx="166" cy="82" r="5" fill="#4a5876"/>
+        <path d="M52 82 L92 52 L120 52 L166 82" stroke="#4a5876" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M92 52 L80 30" stroke="#4a5876" stroke-width="5" stroke-linecap="round"/>
+        <path d="M120 52 L146 40 L170 46" stroke="#4a5876" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M95 46 L150 46 L158 60 L100 60 Z" fill="#f0a93a"/>
+        <circle cx="80" cy="30" r="6" fill="#f0a93a"/>
+      </svg>
+
+      <div class="left-footer">© Sasta Safar Bike Rental</div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <h1>Welcome back 👋</h1>
+      <p class="hint">Sign in to the Sasta Safar admin panel</p>
+      <div id="loginMsg"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+<script src="/js/admin-login.js"></script>
+</body>
+</html>

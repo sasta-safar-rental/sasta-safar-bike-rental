@@ -1,0 +1,59 @@
+# Sasta Safar Bike Rental — Admin Dashboard
+
+Rental agreement, OTP-verified customer intake, PDF contract/invoice generation, and fleet/payments/expenses tracking for Sasta Safar Bike Rental.
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env   # fill in SESSION_SECRET, ADMIN_USERNAME/PASSWORD, etc.
+npm run dev             # node --watch server.js
+```
+
+The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env` — these only seed the admin account the first time the app runs; after that, the Settings page is authoritative.
+
+## Deploying to Railway
+
+1. **Create the project** — push this repo to GitHub and create a new Railway project from it (or `railway init` + `railway up` from the CLI). Railway auto-detects this as a Node app via Nixpacks and runs `npm install` then `npm start`.
+
+2. **Set environment variables** (Railway dashboard → your service → Variables). See `.env.example` for the full list; at minimum:
+   - `SESSION_SECRET` — a long random string (e.g. `openssl rand -hex 32`)
+   - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — only used to seed the first admin login
+   - `NODE_ENV=production`
+   - `DATA_DIR=/data` (see next step — required for data to survive redeploys)
+   - MessageCentral SMS credentials, if you want real OTP texts instead of the on-screen dev-mode code (`MESSAGECENTRAL_CUSTOMER_ID`, `MESSAGECENTRAL_AUTH_TOKEN`)
+
+3. **Attach a persistent Volume** — this app stores rentals, vehicles, expenses, settings, generated PDFs, signatures, and uploaded customer documents as files under `DATA_DIR`. Railway's container filesystem is wiped on every deploy, so **without a volume you will lose all data on your next deploy**.
+   - In the Railway dashboard: your service → **Volumes** → **New Volume** → mount path `/data`
+   - Set `DATA_DIR=/data` in your service's environment variables (done in step 2)
+   - The app creates all its files under that path automatically on first run
+
+4. **Deploy.** Railway builds and starts the app; `/health` is used as the healthcheck path (see `railway.json`).
+
+5. **First login** — visit your Railway-provided domain, log in with `ADMIN_USERNAME`/`ADMIN_PASSWORD`, and immediately change the password from the Settings page (it's now stored — not the env vars — going forward).
+
+### Notes
+
+- Sessions use the default in-memory store, which is fine for a single admin on a single Railway instance. If you ever scale to multiple instances, sessions won't be shared between them.
+- OTP verification falls back to an on-screen "dev mode" code whenever `MESSAGECENTRAL_AUTH_TOKEN` is unset — useful for a demo deploy, but set real MessageCentral credentials before relying on this for actual customers.
+
+## WhatsApp setup (agreement + tax invoice to the customer)
+
+When the admin saves a rental, the app sends the customer two WhatsApp messages from the business number: one with the rental agreement PDF and one with the tax invoice PDF. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
+
+Until the variables below are set, it runs in **dev mode**: nothing is sent, and the success screen says so.
+
+1. **Meta Business account + WhatsApp number.** In [Meta for Developers](https://developers.facebook.com/), create an app of type *Business*, add the **WhatsApp** product, and register the business phone number. This number can't also be used in the normal WhatsApp app. Complete business verification so you can message any customer.
+2. **Create and get approval for one message template.** In WhatsApp Manager, go to Message templates and create:
+   - **Name:** `rental_documents` (or set `WHATSAPP_TEMPLATE_NAME`)
+   - **Category:** Utility | **Language:** English (`en`, or set `WHATSAPP_TEMPLATE_LANG`)
+   - **Header:** Document
+   - **Body:** `Dear {{1}}, please find attached your {{2}} for rental agreement no. {{3}} with Sasta Safar Bike Rental. Thank you!`
+
+   The app fills `{{1}}` with the customer name, `{{2}}` with "Rental Agreement" or "Tax Invoice", and `{{3}}` with the agreement number. If you change the wording, keep exactly these three variables.
+3. **Permanent access token.** In Business Settings, go to System users, add a system user with the `whatsapp_business_messaging` permission, and generate a token. Don't use the temporary 24-hour token from the API setup page.
+4. **Set the variables** (Railway → Variables): `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (from WhatsApp → API Setup), and optionally `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_TEMPLATE_LANG`. Then redeploy.
+
+Notes:
+- "Sent" means Meta accepted the messages. It does not confirm delivery. If the customer's number isn't on WhatsApp, Meta accepts the message and then drops it.
+- Meta charges per conversation. Utility templates in India cost a few paise to well under ₹1 each; see Meta's current pricing.

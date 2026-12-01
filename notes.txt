@@ -1,0 +1,5 @@
+Notes
+
+1) Using MessageCentral service for otp verifications
+2) Using https://console.messagecentral.com/studio/home to topup your credits
+3) SMS verification charges 30paisa/per message.
