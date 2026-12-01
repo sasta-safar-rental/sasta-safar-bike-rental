@@ -141,10 +141,10 @@ router.post('/', requireAuth, async (req, res) => {
   };
   if (secondParty.gstin || secondParty.gstPartyName || secondParty.gstPartyAddress) {
     if (!secondParty.gstPartyName || !secondParty.gstPartyAddress) {
-      return res.status(400).json({ error: 'Party Name and Party Address are required with Party GST details.' });
+      return res.status(400).json({ error: 'Party Name and Party Address are required for a B2B deal.' });
     }
     if (!isValidGstin(secondParty.gstin)) {
-      return res.status(400).json({ error: 'Party GST Number is not valid.' });
+      return res.status(400).json({ error: 'Party GSTIN Number is not valid.' });
     }
   }
 

@@ -85,20 +85,20 @@
 
             <div class="checkbox-row" style="margin-top:14px;">
               <input type="checkbox" id="partyGstToggle">
-              <label for="partyGstToggle" style="margin:0;">Fill Party GST details</label>
+              <label for="partyGstToggle" style="margin:0;">Business to business deal (B2B deal)</label>
             </div>
             <div class="grid" id="partyGstFields" hidden>
-              <div class="field">
+              <div class="field full">
                 <label for="gstPartyName">Party Name *</label>
                 <input type="text" id="gstPartyName" placeholder="Registered business name">
-              </div>
-              <div class="field">
-                <label for="gstPartyGstin">GST Number *</label>
-                <input type="text" id="gstPartyGstin" maxlength="15" placeholder="e.g. 07ABCDE1234F1Z5" style="text-transform:uppercase;">
               </div>
               <div class="field full">
                 <label for="gstPartyAddress">Party Address *</label>
                 <textarea id="gstPartyAddress"></textarea>
+              </div>
+              <div class="field full">
+                <label for="gstPartyGstin">GSTIN Number *</label>
+                <input type="text" id="gstPartyGstin" maxlength="15" placeholder="e.g. 07ABCDE1234F1Z5" style="text-transform:uppercase;">
               </div>
             </div>
 

@@ -281,9 +281,9 @@ async function submitRental(openPdf) {
     [$('spIdNo').value.trim(), 'Aadhaar / ID No. is required.'],
     [$('spDlNo').value.trim(), 'Driving Licence No. is required.'],
     [customerPhotoDataUrl, 'Customer Photo is required.'],
-    [!hasPartyGst || gstPartyName, 'Party Name is required for Party GST details.'],
-    [!hasPartyGst || gstPartyAddress, 'Party Address is required for Party GST details.'],
-    [!hasPartyGst || GSTIN_PATTERN.test(gstin), 'Party GST Number is not valid (15 characters, e.g. 07ABCDE1234F1Z5).'],
+    [!hasPartyGst || gstPartyName, 'Party Name is required for a B2B deal.'],
+    [!hasPartyGst || gstPartyAddress, 'Party Address is required for a B2B deal.'],
+    [!hasPartyGst || GSTIN_PATTERN.test(gstin), 'Party GSTIN Number is not valid (15 characters, e.g. 07ABCDE1234F1Z5).'],
     [rate > 0, 'Rental Charges / Day must be greater than 0.'],
   ];
   for (const [ok, msg] of requiredChecks) {
