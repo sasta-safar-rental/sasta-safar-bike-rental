@@ -1,5 +1,5 @@
 const otpStore = require('../services/otpStore');
-const smsService = require('../services/smsService');
+const whatsappService = require('../services/whatsappService');
 const requireAuth = require('../middleware/requireAuth');
 const asyncRouter = require('../middleware/asyncRouter');
 
@@ -17,36 +17,38 @@ router.post('/send', async (req, res) => {
     return res.status(400).json({ error: 'Enter a valid 10-digit mobile number.' });
   }
 
+  const wait = await otpStore.resendWaitSeconds(mobile);
+  if (wait > 0) {
+    return res.status(429).json({ error: `Please wait ${wait} seconds before requesting another OTP.` });
+  }
+
+  const code = await otpStore.createCode(mobile);
   try {
-    const result = await smsService.sendOtp(mobile);
-    await otpStore.createPendingVerification(mobile, result.verificationId);
-    res.json({ ok: true, devMode: result.devMode, devOtp: result.devMode ? result.devOtp : undefined });
+    const result = await whatsappService.sendOtp(mobile, code);
+    res.json({
+      ok: true,
+      channel: 'whatsapp',
+      expiresInMinutes: otpStore.CODE_TTL_MS / 60000,
+      devMode: result.devMode,
+      devOtp: result.devMode ? code : undefined,
+    });
   } catch (err) {
-    console.error(err);
-    res.status(502).json({ error: err.message || 'Failed to send OTP.' });
+    console.error(`WhatsApp OTP to ${mobile} failed:`, err.message);
+    await otpStore.discardCode(mobile).catch(() => {});
+    res.status(502).json({ error: `Could not send the OTP on WhatsApp: ${err.message}` });
   }
 });
 
 router.post('/verify', async (req, res) => {
   const mobile = String((req.body && req.body.mobile) || '').trim();
   const code = String((req.body && req.body.otp) || '').trim();
-
-  const verificationId = await otpStore.getPendingVerificationId(mobile);
-  if (!verificationId) {
-    return res.status(400).json({ error: 'No OTP was sent to this number, or it expired. Please request a new OTP.' });
+  if (!isValidMobile(mobile) || !/^\d{4,8}$/.test(code)) {
+    return res.status(400).json({ error: 'Enter the OTP sent to the customer.' });
   }
 
-  try {
-    const result = await smsService.validateOtp(mobile, verificationId, code);
-    if (!result.verified) {
-      return res.status(400).json({ error: result.message || 'Incorrect or expired OTP.' });
-    }
-    const verificationToken = await otpStore.markVerified(mobile);
-    res.json({ ok: true, verificationToken });
-  } catch (err) {
-    console.error(err);
-    res.status(502).json({ error: 'Failed to verify OTP.' });
-  }
+  const result = await otpStore.verifyCode(mobile, code);
+  if (result.error) return res.status(400).json({ error: result.error });
+  res.json({ ok: true, verificationToken: result.token });
 });
 
 module.exports = router;
