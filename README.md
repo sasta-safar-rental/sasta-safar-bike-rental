@@ -21,7 +21,7 @@ The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_P
    - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — only used to seed the first admin login
    - `NODE_ENV=production`
    - `DATA_DIR=/data` (see next step — required for data to survive redeploys)
-   - WhatsApp credentials (`WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) for OTPs and documents, see "WhatsApp setup" below
+   - MessageCentral SMS credentials, if you want real OTP texts instead of the on-screen dev-mode code (`MESSAGECENTRAL_CUSTOMER_ID`, `MESSAGECENTRAL_AUTH_TOKEN`)
 
 3. **Attach a persistent Volume** — this app stores rentals, vehicles, expenses, settings, generated PDFs, signatures, and uploaded customer documents as files under `DATA_DIR`. Railway's container filesystem is wiped on every deploy, so **without a volume you will lose all data on your next deploy**.
    - In the Railway dashboard: your service → **Volumes** → **New Volume** → mount path `/data`
@@ -35,49 +35,25 @@ The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_P
 ### Notes
 
 - Sessions use the default in-memory store, which is fine for a single admin on a single Railway instance. If you ever scale to multiple instances, sessions won't be shared between them.
-- OTP verification falls back to an on-screen "dev mode" code whenever the WhatsApp credentials are unset. That's useful for a demo deploy, but set the WhatsApp credentials before relying on it for actual customers.
+- OTP verification falls back to an on-screen "dev mode" code whenever `MESSAGECENTRAL_AUTH_TOKEN` is unset — useful for a demo deploy, but set real MessageCentral credentials before relying on this for actual customers.
 
-## WhatsApp setup (customer OTP, agreement + tax invoice)
+## WhatsApp setup (agreement + tax invoice to the customer)
 
-When the admin saves a rental, the app sends the customer one WhatsApp message from the business number, with a single PDF holding the rental agreement followed by the tax invoice. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
+When the admin saves a rental, the app sends the customer two WhatsApp messages from the business number: one with the rental agreement PDF and one with the tax invoice PDF. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
 
 Until the variables below are set, it runs in **dev mode**: nothing is sent, and the success screen says so.
 
 1. **Meta Business account + WhatsApp number.** In [Meta for Developers](https://developers.facebook.com/), create an app of type *Business*, add the **WhatsApp** product, and register the business phone number. This number can't also be used in the normal WhatsApp app. Complete business verification so you can message any customer.
 2. **Create and get approval for one message template.** In WhatsApp Manager, go to Message templates and create:
-   - **Name:** `rental_document` (a different name needs `WHATSAPP_TEMPLATE_NAME`)
+   - **Name:** `rental_documents` (or set `WHATSAPP_TEMPLATE_NAME`)
    - **Category:** Utility | **Language:** English (`en`, or set `WHATSAPP_TEMPLATE_LANG`)
    - **Header:** Document
-   - **Body:**
-     ```
-     *🙏 Thank You for Choosing Sasta Safar Bike Rental!*
+   - **Body:** `Dear {{1}}, please find attached your {{2}} for rental agreement no. {{3}} with Sasta Safar Bike Rental. Thank you!`
 
-     Dear {{1}},
-
-     Thank you for choosing Sasta Safar Bike Rental for your journey.
-
-     As discussed, please find attached the documents for your rental agreement no. *{{2}}*:
-
-     📄 Rental Agreement – for your records and reference.
-     🧾 Tax Invoice – details of your rental booking and payment.
-
-     Kindly review and keep this document safe for future reference.
-
-     We wish you a Safe, Smooth & Happy Journey! 🛵
-     ```
-   - **Footer:** `Sasta Safar Bike Rental – Your Journey, Our Responsibility!`
-   - **Sample values** for review: `{{1}}` = `Rahul Sharma`, `{{2}}` = `RNT-12`
-
-   The app fills `{{1}}` with the customer name and `{{2}}` with the agreement number (e.g. `RNT-12`). If you change the wording, keep exactly these two variables, in this order.
-   Create a second template for **customer OTPs** (the New Rental form verifies the customer's mobile with a 6-digit code sent on WhatsApp):
-   - **Name:** `otp_verification` (a different name needs `WHATSAPP_OTP_TEMPLATE_NAME`)
-   - **Category:** Authentication | **Language:** English (`en`)
-   - **Code delivery:** Copy code. Meta writes the body text itself ("*123456* is your verification code."). Optionally tick the security recommendation and set the code to expire in **5 minutes**, which matches the app.
-
-   The app generates the code, keeps only a hash of it, allows 5 wrong attempts per code and 1 new code per number every 30 seconds.
+   The app fills `{{1}}` with the customer name, `{{2}}` with "Rental Agreement" or "Tax Invoice", and `{{3}}` with the agreement number. If you change the wording, keep exactly these three variables.
 3. **Permanent access token.** In Business Settings, go to System users, add a system user with the `whatsapp_business_messaging` permission, and generate a token. Don't use the temporary 24-hour token from the API setup page.
 4. **Set the variables** (Railway → Variables): `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (from WhatsApp → API Setup), and optionally `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_TEMPLATE_LANG`. Then redeploy.
 
 Notes:
-- "Sent" means Meta accepted the message. It does not confirm delivery. If the customer's number isn't on WhatsApp, Meta accepts the message and then drops it.
+- "Sent" means Meta accepted the messages. It does not confirm delivery. If the customer's number isn't on WhatsApp, Meta accepts the message and then drops it.
 - Meta charges per conversation. Utility templates in India cost a few paise to well under ₹1 each; see Meta's current pricing.

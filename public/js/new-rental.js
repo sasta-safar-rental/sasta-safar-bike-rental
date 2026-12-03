@@ -175,11 +175,12 @@ async function sendOtp() {
     $('otpEntryRow').style.display = 'flex';
     $('otpInput').value = '';
     $('otpInput').focus();
-    if (data.devMode) {
-      showOtpMsg(`Dev Mode — WhatsApp is not set up, so the OTP is shown here instead of being sent. OTP: <strong>${escapeHtml(data.devOtp)}</strong>`, 'error');
-    } else {
-      showOtpMsg(`OTP sent on WhatsApp to +91 ${escapeHtml(mobile)}. It is valid for ${escapeHtml(data.expiresInMinutes || 5)} minutes.`, 'success');
-    }
+    showOtpMsg(
+      data.devMode
+        ? `Dev Mode — no SMS gateway configured, so the OTP is shown here instead of being texted. OTP: <strong>${escapeHtml(data.devOtp)}</strong>`
+        : `OTP sent to ${mobile}.`,
+      'error'
+    );
   } catch (err) {
     showOtpMsg(escapeHtml(err.message), 'error');
   } finally {
