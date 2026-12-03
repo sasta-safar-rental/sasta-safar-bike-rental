@@ -13,6 +13,7 @@ const CATEGORY_COLORS = {
 const SCOPE_LABEL = { month: 'This month', 'last-month': 'Last month', all: 'All time' };
 
 let allExpenses = [];
+let rentalGstEntries = null; // null until loaded
 let vehiclesCache = [];
 
 function formatCurrency(n) {
@@ -101,6 +102,53 @@ function applyScope() {
   $('expensesSubtitle').textContent = `${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'} · ${SCOPE_LABEL[scope]} · Total ${formatCurrency(total)} · Input GST ${formatCurrency(inputGst)}`;
   renderTable(filtered);
   renderCategoryBreakdown(filtered);
+  renderRentalGst(scope);
+}
+
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+// Separate from expenses: never added to the expense total.
+function renderRentalGst(scope) {
+  if (!rentalGstEntries) return;
+  const rows = rentalGstEntries.filter((g) => inScope(g.date, scope));
+  const total = Math.round(rows.reduce((sum, g) => sum + Number(g.amount || 0), 0) * 100) / 100;
+  const collected = Math.round(rows.filter((g) => g.returned).reduce((sum, g) => sum + Number(g.amount || 0), 0) * 100) / 100;
+
+  $('rentalGstSubtitle').textContent = `${rows.length} rental${rows.length === 1 ? '' : 's'} · ${SCOPE_LABEL[scope]} · Total GST charged ${formatCurrency(total)} · Collected at return ${formatCurrency(collected)} · Due at return ${formatCurrency(Math.round((total - collected) * 100) / 100)}`;
+
+  const body = $('rentalGstBody');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="7">No GST charged on rentals in this period.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map((g) => `
+    <tr>
+      <td>${escapeHtml(fmtDate(g.date))}</td>
+      <td>${escapeHtml(g.agreementNo)}</td>
+      <td>${escapeHtml(g.invoiceNo)}</td>
+      <td>${escapeHtml(g.customerName || '-')}</td>
+      <td>${escapeHtml(g.vehicleRegNo || '—')}</td>
+      <td>${g.returned ? 'Collected at return' : 'Due at return'}</td>
+      <td>${escapeHtml(formatCurrency(g.amount))}</td>
+    </tr>
+  `).join('') + `
+    <tr>
+      <td colspan="6"><strong>Total</strong></td>
+      <td><strong>${escapeHtml(formatCurrency(total))}</strong></td>
+    </tr>`;
+}
+
+async function loadRentalGst() {
+  try {
+    const res = await fetch('/api/expenses/rental-gst');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load');
+    rentalGstEntries = data.entries || [];
+    renderRentalGst($('scopeSelect').value);
+  } catch (err) {
+    $('rentalGstSubtitle').textContent = 'Could not load GST charged on rentals.';
+    $('rentalGstBody').innerHTML = '<tr><td colspan="7">—</td></tr>';
+  }
 }
 
 async function loadExpenses() {
@@ -219,6 +267,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadBusinessSubtitle();
   loadVehiclesIntoModal();
   loadExpenses();
+  loadRentalGst();
 
   $('scopeSelect').addEventListener('change', applyScope);
   $('openModalBtn').addEventListener('click', openModal);

@@ -2,7 +2,10 @@ const expensesStore = require('../services/expensesStore');
 const vehiclesStore = require('../services/vehiclesStore');
 const requireAuth = require('../middleware/requireAuth');
 const asyncRouter = require('../middleware/asyncRouter');
-const { round2, normalizeGstin, isValidGstin } = require('../services/gst');
+const rentalsStore = require('../services/rentalsStore');
+const settingsStore = require('../services/settingsStore');
+const { localIsoDate } = require('../services/dashboardMetrics');
+const { round2, normalizeGstin, isValidGstin, rentalOutputGst } = require('../services/gst');
 
 const router = asyncRouter();
 
@@ -10,6 +13,34 @@ router.use(requireAuth);
 
 router.get('/', async (req, res) => {
   res.json({ expenses: await expensesStore.list() });
+});
+
+// "GST charged on renting the vehicle": the output GST on every rental, one
+// row per rental. Shown on the Expenses page as its own total - it is NOT an
+// expense entry and is not added to the expense total. Uses the same rule as
+// the GST set-off report (return invoice once returned, else the tax invoice
+// raised at pickup), so the two pages always agree.
+router.get('/rental-gst', async (req, res) => {
+  const businessGstin = (await settingsStore.getBusiness()).gstin;
+  const rentals = await rentalsStore.list();
+  const entries = [];
+  rentals.forEach((r) => {
+    const { amount, date } = rentalOutputGst(r, businessGstin);
+    if (!amount || !date) return;
+    const returned = !!(r.actualReturn && r.actualReturn.settlement);
+    entries.push({
+      rentalId: r.id,
+      agreementNo: `RNT-${r.serialNo}`,
+      invoiceNo: returned ? `RV-${r.serialNo}` : `INV-RNT-${r.serialNo}`,
+      date: localIsoDate(date),
+      customerName: (r.secondParty && r.secondParty.name) || '',
+      vehicleRegNo: (r.bike && r.bike.registrationNo) || '',
+      returned,
+      amount: round2(amount),
+    });
+  });
+  entries.sort((a, b) => b.date.localeCompare(a.date) || b.rentalId - a.rentalId);
+  res.json({ entries });
 });
 
 router.post('/', async (req, res) => {
