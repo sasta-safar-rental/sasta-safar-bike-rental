@@ -39,21 +39,39 @@ The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_P
 
 ## WhatsApp setup (agreement + tax invoice to the customer)
 
-When the admin saves a rental, the app sends the customer two WhatsApp messages from the business number: one with the rental agreement PDF and one with the tax invoice PDF. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
+When the admin saves a rental, the app sends the customer one WhatsApp message from the business number, with a single PDF holding the rental agreement followed by the tax invoice. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
 
 Until the variables below are set, it runs in **dev mode**: nothing is sent, and the success screen says so.
 
 1. **Meta Business account + WhatsApp number.** In [Meta for Developers](https://developers.facebook.com/), create an app of type *Business*, add the **WhatsApp** product, and register the business phone number. This number can't also be used in the normal WhatsApp app. Complete business verification so you can message any customer.
 2. **Create and get approval for one message template.** In WhatsApp Manager, go to Message templates and create:
-   - **Name:** `rental_documents` (or set `WHATSAPP_TEMPLATE_NAME`)
+   - **Name:** `rental_document` (a different name needs `WHATSAPP_TEMPLATE_NAME`)
    - **Category:** Utility | **Language:** English (`en`, or set `WHATSAPP_TEMPLATE_LANG`)
    - **Header:** Document
-   - **Body:** `Dear {{1}}, please find attached your {{2}} for rental agreement no. {{3}} with Sasta Safar Bike Rental. Thank you!`
+   - **Body:**
+     ```
+     *🙏 Thank You for Choosing Sasta Safar Bike Rental!*
 
-   The app fills `{{1}}` with the customer name, `{{2}}` with "Rental Agreement" or "Tax Invoice", and `{{3}}` with the agreement number. If you change the wording, keep exactly these three variables.
+     Dear {{1}},
+
+     Thank you for choosing Sasta Safar Bike Rental for your journey.
+
+     As discussed, please find attached the documents for your rental agreement no. *{{2}}*:
+
+     📄 Rental Agreement – for your records and reference.
+     🧾 Tax Invoice – details of your rental booking and payment.
+
+     Kindly review and keep this document safe for future reference.
+
+     We wish you a Safe, Smooth & Happy Journey! 🛵
+     ```
+   - **Footer:** `Sasta Safar Bike Rental – Your Journey, Our Responsibility!`
+   - **Sample values** for review: `{{1}}` = `Rahul Sharma`, `{{2}}` = `RNT-12`
+
+   The app fills `{{1}}` with the customer name and `{{2}}` with the agreement number (e.g. `RNT-12`). If you change the wording, keep exactly these two variables, in this order. The template is created in the WhatsApp Business account that owns the sending number. Templates in a test account can't be used from the production number.
 3. **Permanent access token.** In Business Settings, go to System users, add a system user with the `whatsapp_business_messaging` permission, and generate a token. Don't use the temporary 24-hour token from the API setup page.
 4. **Set the variables** (Railway → Variables): `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (from WhatsApp → API Setup), and optionally `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_TEMPLATE_LANG`. Then redeploy.
 
 Notes:
-- "Sent" means Meta accepted the messages. It does not confirm delivery. If the customer's number isn't on WhatsApp, Meta accepts the message and then drops it.
+- "Sent" means Meta accepted the message. It does not confirm delivery. If the customer's number isn't on WhatsApp, Meta accepts the message and then drops it.
 - Meta charges per conversation. Utility templates in India cost a few paise to well under ₹1 each; see Meta's current pricing.

@@ -413,7 +413,7 @@ function renderWhatsAppStatus(wa) {
   return status;
 }
 
-// Sending (2 uploads + 2 messages) takes a few seconds; poll until it settles.
+// Sending (merge PDFs, upload, send) takes a few seconds; poll until it settles.
 function pollWhatsAppStatus(rentalId, attempt = 0) {
   clearTimeout(waPollTimer);
   waPollTimer = setTimeout(async () => {

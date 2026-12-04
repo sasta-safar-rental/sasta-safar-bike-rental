@@ -1,25 +1,28 @@
-// WhatsApp Cloud API (Meta) - sends the rental agreement and tax invoice
-// PDFs to the customer when a rental is saved.
+// WhatsApp Cloud API (Meta) - sends the rental agreement and tax invoice to
+// the customer when a rental is saved.
 //
 // Business-initiated WhatsApp messages must use a template pre-approved by
-// Meta. We use ONE template (WHATSAPP_TEMPLATE_NAME) with a DOCUMENT header
-// and three body variables, and send it twice - once per PDF:
+// Meta. Both documents are merged into ONE PDF and sent in ONE message, using
+// a template (WHATSAPP_TEMPLATE_NAME) with a DOCUMENT header and two body
+// variables:
 //
-//   Header: Document
-//   Body:   Dear {{1}}, please find attached your {{2}} for rental
-//           agreement no. {{3}} with Sasta Safar Bike Rental. Thank you!
+//   Header: Document (the combined PDF)
+//   Body:   {{1}} = customer name, {{2}} = agreement number (e.g. RNT-12)
 //
-// The PDFs are uploaded to WhatsApp's media store first (so they don't need
-// to be publicly reachable), then referenced by media id in the message.
+// The full template text is in the README ("WhatsApp setup").
+//
+// The PDF is uploaded to WhatsApp's media store first (so it doesn't need to
+// be publicly reachable), then referenced by media id in the message.
 //
 // Docs: https://developers.facebook.com/docs/whatsapp/cloud-api
 const fs = require('fs');
 const path = require('path');
+const { PDFDocument } = require('pdf-lib');
 
 const API_VERSION = process.env.WHATSAPP_API_VERSION || 'v21.0';
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
-const TEMPLATE_NAME = process.env.WHATSAPP_TEMPLATE_NAME || 'rental_documents';
+const TEMPLATE_NAME = process.env.WHATSAPP_TEMPLATE_NAME || 'rental_document';
 const TEMPLATE_LANG = process.env.WHATSAPP_TEMPLATE_LANG || 'en';
 const COUNTRY_CODE = process.env.WHATSAPP_COUNTRY_CODE || '91';
 
@@ -33,11 +36,22 @@ function graphError(json, fallback) {
   return e.error_user_msg || e.message || fallback;
 }
 
-async function uploadPdf(filePath, fileName) {
+// Rental agreement pages followed by tax invoice pages, as one PDF.
+async function combinePdfs(filePaths) {
+  const combined = await PDFDocument.create();
+  for (const filePath of filePaths) {
+    const source = await PDFDocument.load(fs.readFileSync(filePath));
+    const pages = await combined.copyPages(source, source.getPageIndices());
+    pages.forEach((page) => combined.addPage(page));
+  }
+  return Buffer.from(await combined.save());
+}
+
+async function uploadPdf(pdfBuffer, fileName) {
   const form = new FormData();
   form.append('messaging_product', 'whatsapp');
   form.append('type', 'application/pdf');
-  form.append('file', new Blob([fs.readFileSync(filePath)], { type: 'application/pdf' }), fileName);
+  form.append('file', new Blob([pdfBuffer], { type: 'application/pdf' }), fileName);
 
   const res = await fetch(`${GRAPH}/${PHONE_NUMBER_ID}/media`, {
     method: 'POST',
@@ -75,34 +89,34 @@ async function sendDocumentTemplate(to, mediaId, fileName, bodyParams) {
   return messageId;
 }
 
-// Sends both PDFs. Returns { devMode, to, messages: [{ doc, messageId }] };
-// throws on the first failure (the caller records it on the rental).
+// Sends the combined PDF. Returns { devMode, to, messages: [{ doc, messageId }] };
+// throws on failure (the caller records it on the rental).
 async function sendRentalDocuments(rental) {
   const mobile = String((rental.secondParty && rental.secondParty.mobile) || '').replace(/\D/g, '');
   if (!/^\d{10}$/.test(mobile)) throw new Error('Customer mobile number is not a valid 10-digit number.');
   const to = `${COUNTRY_CODE}${mobile}`;
   const customerName = (rental.secondParty && rental.secondParty.name) || 'Customer';
+  const agreementNo = `RNT-${rental.serialNo}`;
 
   const docs = [
-    { doc: 'Rental Agreement', filePath: rental.pdfPath, fileName: `Rental-Agreement-${rental.serialNo}.pdf` },
-    { doc: 'Tax Invoice', filePath: rental.proformaPdfPath, fileName: `Tax-Invoice-INV-RNT-${rental.serialNo}.pdf` },
+    { doc: 'Rental Agreement', filePath: rental.pdfPath },
+    { doc: 'Tax Invoice', filePath: rental.proformaPdfPath },
   ];
   docs.forEach((d) => {
     if (!d.filePath || !fs.existsSync(d.filePath)) throw new Error(`${d.doc} PDF not found.`);
   });
+  const fileName = `Sasta-Safar-${agreementNo}-Agreement-and-Invoice.pdf`;
+  const label = 'Rental Agreement + Tax Invoice';
 
   if (DEV_MODE) {
-    console.log(`[DEV MODE] WhatsApp to +${to}: ${docs.map((d) => `${d.doc} (${path.basename(d.filePath)})`).join(', ')} - WhatsApp credentials not configured, nothing sent.`);
+    console.log(`[DEV MODE] WhatsApp to +${to}: ${fileName} (${docs.map((d) => path.basename(d.filePath)).join(' + ')}) - WhatsApp credentials not configured, nothing sent.`);
     return { devMode: true, to, messages: [] };
   }
 
-  const messages = [];
-  for (const d of docs) {
-    const mediaId = await uploadPdf(d.filePath, d.fileName);
-    const messageId = await sendDocumentTemplate(to, mediaId, d.fileName, [customerName, d.doc, rental.serialNo]);
-    messages.push({ doc: d.doc, messageId });
-  }
-  return { devMode: false, to, messages };
+  const pdf = await combinePdfs(docs.map((d) => d.filePath));
+  const mediaId = await uploadPdf(pdf, fileName);
+  const messageId = await sendDocumentTemplate(to, mediaId, fileName, [customerName, agreementNo]);
+  return { devMode: false, to, messages: [{ doc: label, messageId }] };
 }
 
-module.exports = { sendRentalDocuments, DEV_MODE };
+module.exports = { sendRentalDocuments, combinePdfs, DEV_MODE };
