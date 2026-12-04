@@ -119,4 +119,54 @@ async function sendRentalDocuments(rental) {
   return { devMode: false, to, messages: [{ doc: label, messageId }] };
 }
 
-module.exports = { sendRentalDocuments, combinePdfs, DEV_MODE };
+// ---------- OTP (customer mobile verification) ----------
+//
+// Uses an AUTHENTICATION-category template (WHATSAPP_OTP_TEMPLATE_NAME) with
+// a "Copy code" button. Meta writes the body itself:
+//   "{{1}} is your verification code." (+ optional security/expiry lines)
+// The code fills both the body variable and the button.
+const OTP_TEMPLATE_NAME = process.env.WHATSAPP_OTP_TEMPLATE_NAME || 'otp_verification';
+const OTP_TEMPLATE_LANG = process.env.WHATSAPP_OTP_TEMPLATE_LANG || TEMPLATE_LANG;
+
+// Customer OTP verification is OFF unless WHATSAPP_OTP_ENABLED=true. While
+// off, the New Rental form skips the OTP step and rentals are saved without
+// one. Turn it on once the otp_verification template is approved by Meta.
+const OTP_ENABLED = String(process.env.WHATSAPP_OTP_ENABLED || '').trim().toLowerCase() === 'true';
+
+// Returns { devMode }. In dev mode nothing is sent (the caller shows the code
+// on screen); otherwise throws if WhatsApp rejects the message.
+async function sendOtp(mobile, code) {
+  const digits = String(mobile || '').replace(/\D/g, '');
+  if (!/^\d{10}$/.test(digits)) throw new Error('Enter a valid 10-digit mobile number.');
+  const to = `${COUNTRY_CODE}${digits}`;
+
+  if (DEV_MODE) {
+    console.log(`[DEV MODE] WhatsApp OTP for +${to}: ${code} - WhatsApp credentials not configured, nothing sent.`);
+    return { devMode: true };
+  }
+
+  const res = await fetch(`${GRAPH}/${PHONE_NUMBER_ID}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name: OTP_TEMPLATE_NAME,
+        language: { code: OTP_TEMPLATE_LANG },
+        components: [
+          { type: 'body', parameters: [{ type: 'text', text: code }] },
+          { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] },
+        ],
+      },
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  const json = await res.json().catch(() => ({}));
+  const messageId = json.messages && json.messages[0] && json.messages[0].id;
+  if (!res.ok || !messageId) throw new Error(graphError(json, 'WhatsApp could not send the OTP.'));
+  return { devMode: false, messageId };
+}
+
+module.exports = { sendRentalDocuments, sendOtp, combinePdfs, DEV_MODE, OTP_ENABLED };

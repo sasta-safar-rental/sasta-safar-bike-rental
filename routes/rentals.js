@@ -124,6 +124,9 @@ router.post('/', requireAuth, async (req, res) => {
   if (required.some((v) => !v)) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
+  if (!/^[6-9]\d{9}$/.test(String(mobile).trim())) {
+    return res.status(400).json({ error: 'Enter a valid 10-digit mobile number.' });
+  }
   if (!/^data:image\/(jpeg|png);base64,/.test(String(body.customerPhoto || ''))) {
     return res.status(400).json({ error: 'Customer photo is required (JPG or PNG).' });
   }
@@ -154,7 +157,9 @@ router.post('/', requireAuth, async (req, res) => {
     // created and its PDFs generated - or none of it (no half-saved rental,
     // no vehicle stuck on Rented, OTP still usable for a retry).
     record = await db.withTransaction(async (client) => {
-      if (!(await otpStore.consumeVerification(mobile, body.verificationToken, client))) {
+      // OTP is checked only while WhatsApp OTP verification is turned on.
+      if (whatsappService.OTP_ENABLED
+        && !(await otpStore.consumeVerification(mobile, body.verificationToken, client))) {
         throw new HttpError(400, 'This mobile number is not OTP-verified (or the verification expired). Please verify it again.');
       }
 

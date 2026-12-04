@@ -175,12 +175,11 @@ async function sendOtp() {
     $('otpEntryRow').style.display = 'flex';
     $('otpInput').value = '';
     $('otpInput').focus();
-    showOtpMsg(
-      data.devMode
-        ? `Dev Mode — no SMS gateway configured, so the OTP is shown here instead of being texted. OTP: <strong>${escapeHtml(data.devOtp)}</strong>`
-        : `OTP sent to ${mobile}.`,
-      'error'
-    );
+    if (data.devMode) {
+      showOtpMsg(`Dev Mode — WhatsApp is not set up, so the OTP is shown here instead of being sent. OTP: <strong>${escapeHtml(data.devOtp)}</strong>`, 'error');
+    } else {
+      showOtpMsg(`OTP sent on WhatsApp to +91 ${escapeHtml(mobile)}. It is valid for ${escapeHtml(data.expiresInMinutes || 5)} minutes.`, 'success');
+    }
   } catch (err) {
     showOtpMsg(escapeHtml(err.message), 'error');
   } finally {
@@ -222,6 +221,27 @@ async function verifyOtpHandler() {
   }
 }
 
+// While OTP verification is turned off (WHATSAPP_OTP_ENABLED unset on the
+// server) the OTP controls are hidden and the rest of the form is unlocked.
+let otpEnabled = true;
+
+async function loadOtpStatus() {
+  try {
+    const res = await fetch('/api/otp/status');
+    const data = await res.json();
+    otpEnabled = !!(res.ok && data.enabled);
+  } catch (err) {
+    otpEnabled = true; // fail safe: keep the OTP step
+  }
+  if (!otpEnabled) {
+    $('sendOtpBtn').style.display = 'none';
+    $('otpEntryRow').style.display = 'none';
+    $('verifiedBadgeWrap').style.display = 'none';
+    $('otpMsg').innerHTML = '';
+    $('lockedRest').classList.add('unlocked');
+  }
+}
+
 function resetVerification() {
   verifiedMobile = null;
   verificationToken = null;
@@ -254,8 +274,13 @@ function recomputeAll() {
 // ---------- Submit ----------
 
 async function submitRental(openPdf) {
-  if (!verificationToken) {
+  const customerMobile = otpEnabled ? verifiedMobile : $('spMobile').value.trim();
+  if (otpEnabled && !verificationToken) {
     showMsg("Please verify the customer's mobile number first.", 'error');
+    return;
+  }
+  if (!/^[6-9]\d{9}$/.test(customerMobile || '')) {
+    showMsg('Enter a valid 10-digit mobile number.', 'error');
     return;
   }
   const vehicleId = $('vehicleSelect').value;
@@ -301,7 +326,7 @@ async function submitRental(openPdf) {
     secondParty: {
       name: $('spName').value.trim(),
       guardianName: $('spGuardianName').value.trim(),
-      mobile: verifiedMobile,
+      mobile: customerMobile,
       address: $('spAddress').value.trim(),
       idNo: $('spIdNo').value.trim(),
       dlNo: $('spDlNo').value.trim(),
@@ -350,7 +375,7 @@ async function submitRental(openPdf) {
       firstPartyImage: sigFirst.isEmpty() ? null : sigFirst.toDataUrl(),
       secondPartyImage: sigSecond.isEmpty() ? null : sigSecond.toDataUrl(),
     },
-    verificationToken,
+    verificationToken: otpEnabled ? verificationToken : undefined,
   };
 
   const btn = openPdf ? $('generateAgreementBtn') : $('saveRentalBtn');
@@ -458,6 +483,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('returnDate').value = today;
   $('returnTime').value = now;
 
+  loadOtpStatus();
   loadVehiclesDropdown();
   loadSignatoryDefault();
   $('spPhotoFile').addEventListener('change', onPhotoSelected);

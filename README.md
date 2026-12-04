@@ -21,7 +21,7 @@ The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_P
    - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — only used to seed the first admin login
    - `NODE_ENV=production`
    - `DATA_DIR=/data` (see next step — required for data to survive redeploys)
-   - MessageCentral SMS credentials, if you want real OTP texts instead of the on-screen dev-mode code (`MESSAGECENTRAL_CUSTOMER_ID`, `MESSAGECENTRAL_AUTH_TOKEN`)
+   - WhatsApp credentials (`WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) for OTPs and documents, see "WhatsApp setup" below
 
 3. **Attach a persistent Volume** — this app stores rentals, vehicles, expenses, settings, generated PDFs, signatures, and uploaded customer documents as files under `DATA_DIR`. Railway's container filesystem is wiped on every deploy, so **without a volume you will lose all data on your next deploy**.
    - In the Railway dashboard: your service → **Volumes** → **New Volume** → mount path `/data`
@@ -35,9 +35,9 @@ The app listens on `PORT` (default `3000`). Login with `ADMIN_USERNAME`/`ADMIN_P
 ### Notes
 
 - Sessions use the default in-memory store, which is fine for a single admin on a single Railway instance. If you ever scale to multiple instances, sessions won't be shared between them.
-- OTP verification falls back to an on-screen "dev mode" code whenever `MESSAGECENTRAL_AUTH_TOKEN` is unset — useful for a demo deploy, but set real MessageCentral credentials before relying on this for actual customers.
+- Customer OTP verification is **off** unless `WHATSAPP_OTP_ENABLED=true`. While off, the New Rental form has no OTP step and rentals are saved without one. When on, and the WhatsApp credentials are unset, the OTP is shown on screen ("dev mode") instead of being sent.
 
-## WhatsApp setup (agreement + tax invoice to the customer)
+## WhatsApp setup (customer OTP, agreement + tax invoice)
 
 When the admin saves a rental, the app sends the customer one WhatsApp message from the business number, with a single PDF holding the rental agreement followed by the tax invoice. The send runs in the background, so saving a rental never waits on WhatsApp or fails because of it. The New Rental success screen shows the result and has a **Resend on WhatsApp** button. The result is also stored on the rental record (`whatsapp.status`: `sent` / `failed` / `dev-mode`).
 
@@ -69,6 +69,13 @@ Until the variables below are set, it runs in **dev mode**: nothing is sent, and
    - **Sample values** for review: `{{1}}` = `Rahul Sharma`, `{{2}}` = `RNT-12`
 
    The app fills `{{1}}` with the customer name and `{{2}}` with the agreement number (e.g. `RNT-12`). If you change the wording, keep exactly these two variables, in this order. The template is created in the WhatsApp Business account that owns the sending number. Templates in a test account can't be used from the production number.
+
+   Create a second template for **customer OTPs** (the New Rental form verifies the customer's mobile with a 6-digit code sent on WhatsApp):
+   - **Name:** `otp_verification` (a different name needs `WHATSAPP_OTP_TEMPLATE_NAME`)
+   - **Category:** Authentication | **Language:** English (`en`)
+   - **Code delivery:** Copy code. Meta writes the body text itself ("*123456* is your verification code."). Optionally tick the security recommendation and set the code to expire in **5 minutes**, which matches the app.
+
+   The app generates the code, keeps only a hash of it, allows 5 wrong attempts per code and 1 new code per number every 30 seconds. Once this template is approved, set `WHATSAPP_OTP_ENABLED=true` to turn the OTP step on.
 3. **Permanent access token.** In Business Settings, go to System users, add a system user with the `whatsapp_business_messaging` permission, and generate a token. Don't use the temporary 24-hour token from the API setup page.
 4. **Set the variables** (Railway → Variables): `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (from WhatsApp → API Setup), and optionally `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_TEMPLATE_LANG`. Then redeploy.
 
